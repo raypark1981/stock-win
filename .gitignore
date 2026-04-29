@@ -1,1 +1,10 @@
+.env
 .env.*
+.claude/settings.local.json
+secrets/
+credentials.json
+node_modules/
+dist/
+build/
+.next/
+coverage/
