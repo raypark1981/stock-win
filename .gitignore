@@ -8,3 +8,5 @@ dist/
 build/
 .next/
 coverage/
+.DS_Store
+.idea/
