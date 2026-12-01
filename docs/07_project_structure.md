@@ -81,7 +81,12 @@ stock-win/
 ├── settings/                      # 거래 설정값 (코드와 분리)
 │   └── trading_rules.yaml         # 그룹별 목표 수익·손절 %, 손실 한도, 2차 한도
 │
+├── storage/                       # 메인 저장소 (SQLite)
+│   ├── db.py                      # SQLite 연결·테이블 생성
+│   └── repository.py              # 상태·거래 기록·주문·시세 이력 읽기/쓰기
+│
 ├── data/                          # 정적·사전 데이터
+│   ├── stock_win.db               # SQLite DB 파일 (gitignore)
 │   ├── sector_stock_map.json      # 업종 → 종목 매핑 테이블
 │   ├── watchlist.json             # 관심 종목 목록
 │   ├── stock_master.json          # 종목 마스터 (코드·종목명·업종·시가총액)
@@ -152,12 +157,12 @@ main.py
   └─ scheduler.py
        │
        ├─ [07:00] 장 시작 전
-       │    ├─ kis_account.py        → 당일 시작 총자산 저장 (손실 5% 기준)
+       │    ├─ kis_account.py        → 당일 시작 총자산 저장 (SQLite, 손실 5% 기준)
        │    ├─ us_market.py          → 전날 미국장 추이
        │    ├─ news_collector.py     → 한국·미국 뉴스, 투자 대상 그룹 뉴스
        │    ├─ disclosure.py         → 공시
        │    ├─ stock_analyzer.py     → AI 분석 (ai_client.py + prompts/)
-       │    ├─ sheets_client.py      → Google Sheets 저장
+       │    ├─ sheets_client.py      → Google Sheets 일별 요약 (보기용)
        │    └─ notifier.py           → 장 시작 전 요약 알림
        │
        ├─ [장중] 실시간 루프
@@ -166,12 +171,12 @@ main.py
        │    ├─ trader.py             → 조건 충족 시에만 Claude 판단 호출
        │    ├─ risk_manager.py / order_guard.py → 거래 규칙 검증
        │    ├─ kis_order.py          → 주문
-       │    ├─ trade_log.py          → 거래 기록
+       │    ├─ trade_log.py          → 거래·주문 기록 (SQLite)
        │    └─ api/ws.py             → 화면에 실시간 전달
        │
        └─ [19:00] 장 마감 후
             ├─ news_collector.py     → 당일 마감 뉴스, 다음 날 준비
-            ├─ sheets_client.py      → 일별 정리 저장
+            ├─ sheets_client.py      → 일별 정리 (Google Sheets, 보기용)
             └─ notifier.py           → 마감 요약 알림
 
 frontend (Electron) ⇄ api/server.py, api/ws.py
@@ -185,8 +190,9 @@ frontend (Electron) ⇄ api/server.py, api/ws.py
 | 단계 | 추가되는 구조 |
 |---|---|
 | 1단계 (현재) | docs/, .env.example |
-| MVP | agents/, collectors/, broker/, trading/, core/, prompts/, settings/, data/, main.py |
-| 2단계 | frontend/ (Electron + React + TypeScript), api/ (FastAPI), db/ |
+| MVP | agents/, collectors/, broker/, trading/, storage/ (SQLite), core/, prompts/, settings/, data/, main.py |
+| 2단계 | frontend/ (Electron + React + TypeScript), api/ (FastAPI) |
 | 3단계 | backtest/ 고도화, 자동매매 안전장치 강화 |
 
 > 기존 계획에서 3단계였던 trading/(증권사 API 연동, 자동매매 로직)은 MVP로 이동했다.
+> 기존 2단계의 db/는 MVP의 storage/(SQLite)로 대체했다. 서버 이전 시 PostgreSQL을 검토한다.

@@ -330,7 +330,7 @@ Claude에게 거래를 시킬 때 반드시 지켜야 하는 규칙이다.
 - 자동 거래: Claude API
 - 백엔드 (뉴스 수집·지표 계산·Claude 판단·주문): Python
 - AI 요약: OpenAI API 또는 Claude API
-- 저장: Google Sheets
+- 저장: SQLite (메인 저장소: 상태·거래 기록·주문·시세 이력) + Google Sheets (일별 요약 보기용)
 - 문서화: Google Docs
 - 알림: Telegram, Discord, 이메일, 카카오톡 중 선택
 
@@ -348,7 +348,7 @@ Claude에게 거래를 시킬 때 반드시 지켜야 하는 규칙이다.
 
 - Frontend: React + TypeScript, Electron 데스크톱 앱
 - Backend: Python (FastAPI 등) — 화면과 API·웹소켓으로 연결
-- DB: PostgreSQL 또는 MySQL
+- DB: SQLite (1단계부터 사용, 서버 이전 시 PostgreSQL 검토)
 - 배치 실행: cron, GitHub Actions, 서버 스케줄러
 
 #### 화면 요구사항
@@ -623,7 +623,7 @@ Claude가 수집 데이터를 바탕으로 직접 주문하게 만든다.
 ### 개발 시작 전 결정해야 할 것
 
 - ~~Python으로 만들지, Node.js로 만들지 결정~~ → 결정: 백엔드 Python, 화면 React + TypeScript (Electron 데스크톱 앱)
-- Google Sheets를 메인 저장소로 쓸지 결정
+- ~~Google Sheets를 메인 저장소로 쓸지 결정~~ → 결정: 메인 저장소는 SQLite, Google Sheets는 일별 요약 보기용
 - 알림 채널을 카카오톡으로 할지, Telegram/Discord로 먼저 할지 결정
 - ~~자동매매는 MVP 이후로 미룰지 결정~~ → 결정: MVP에 포함, Claude 자동 위주
 - ~~증권사 선택~~ → 결정: 한국투자증권
