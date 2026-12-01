@@ -132,6 +132,7 @@ stock-win/
 | `KIS_APP_KEY` | 한국투자증권 앱 키 |
 | `KIS_APP_SECRET` | 한국투자증권 앱 시크릿 |
 | `KIS_ACCOUNT_NO` | 한국투자증권 계좌번호 |
+| `KIS_HTS_ID` | 한국투자증권 고객 ID (HTS ID, 실시간 체결 통보 등에 사용 — 확인 필요) |
 | `KIS_MODE` | `paper`(모의투자) / `real`(실전) 구분 |
 | `DART_API_KEY` | DART 공시 API 키 |
 | `GOOGLE_SHEETS_ID` | 저장용 스프레드시트 ID |
