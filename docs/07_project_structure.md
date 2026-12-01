@@ -47,10 +47,10 @@ stock-win/
 │   └── limit_status.py            # VI 발동·상하한가 현황
 │
 ├── broker/                        # 증권사 연동 (한국투자증권)
-│   ├── kis_auth.py                # 인증·토큰 발급
+│   ├── kis_auth.py                # 인증·토큰 발급 (실전 조회용 / 모의 주문용 토큰 분리 관리)
 │   ├── kis_quote.py               # 시세·호가 조회 (REST)
 │   ├── kis_realtime.py            # 실시간 시세 수신 (웹소켓)
-│   ├── kis_order.py               # 매수·매도 주문
+│   ├── kis_order.py               # 매수·매도 주문 (KIS_MODE에 맞는 키·도메인만 사용)
 │   └── kis_account.py             # 잔고·보유 종목 조회
 │
 ├── trading/                       # 매매 규칙·안전장치
@@ -98,9 +98,15 @@ stock-win/
 │   │   └── main.ts                # 창 관리 (투명도 setOpacity, 항상 위 setAlwaysOnTop)
 │   ├── src/
 │   │   ├── pages/
-│   │   │   ├── StockList.tsx      # 종목 리스트
-│   │   │   └── StockDetail.tsx    # 종목 상세 (호가, 매수·매도세, 전액/30% 매도)
+│   │   │   ├── Dashboard.tsx      # 대시보드 (고정 탭)
+│   │   │   ├── StockList.tsx      # 종목 리스트 (고정 탭)
+│   │   │   ├── TradeLog.tsx       # 거래 기록 (고정 탭)
+│   │   │   ├── News.tsx           # 뉴스·공시 (고정 탭)
+│   │   │   ├── Settings.tsx       # 설정 (고정 탭)
+│   │   │   └── StockDetail.tsx    # 종목 상세 (동적 종목 탭: 호가, 매수·매도세, 전액/30% 매도)
 │   │   └── components/
+│   │       ├── TitleBar.tsx       # 자동매매 상태, 모의/실전, 하트비트, 투명도, 항상 위, 전체 중지
+│   │       ├── TabBar.tsx         # 고정 탭 5개 + 종목 탭, 단축키 이동
 │   │       └── OpacitySlider.tsx  # 창 투명도 조절
 │   └── package.json
 │
@@ -128,17 +134,49 @@ stock-win/
 
 ---
 
+## 화면 디자인 (Figma)
+
+- 파일: [stock-win (Figma)](https://www.figma.com/design/V6gZKIpY1dq5UBKePinHOZ/stock-win) — `stock-win 화면` 페이지
+- 수준: 와이어프레임 (어두운 테마, 상승 빨강 / 하락 파랑, Noto Sans KR, 1280×800). 화면 속 수치·뉴스는 예시 데이터
+
+| Figma 프레임 | 탭 | 대응 파일 |
+|---|---|---|
+| 00 페이지 목록 · 탭 구조 | - | 탭 목록, 단축키, 탭 동작 규칙 |
+| 01 대시보드 | 고정 (Ctrl+1) | `pages/Dashboard.tsx` |
+| 02 종목 리스트 | 고정 (Ctrl+2) | `pages/StockList.tsx` |
+| 03 거래 기록 | 고정 (Ctrl+3) | `pages/TradeLog.tsx` |
+| 04 뉴스·공시 | 고정 (Ctrl+4) | `pages/News.tsx` |
+| 05 설정 | 고정 (Ctrl+5) | `pages/Settings.tsx` |
+| 06 종목 상세 (종목 탭) | 동적 (종목별) | `pages/StockDetail.tsx` |
+
+Figma 컴포넌트:
+
+- `Tab`: 변형 kind=fixed/stock × state=default/active, 라벨 텍스트 속성 → `components/TabBar.tsx`
+- `AppHeader`: 타이틀 바 + 탭 바, 모든 화면에서 공유 → `components/TitleBar.tsx`, `components/TabBar.tsx`
+
+탭 동작 규칙:
+
+- 고정 탭 5개는 항상 왼쪽, 닫기 불가
+- 종목을 열면 종목 탭이 오른쪽에 추가. 이미 열린 종목이면 그 탭으로 이동
+- 종목 탭은 × 또는 Ctrl+W로 닫음. 폭을 넘으면 "+N 더보기"로 묶음
+- 단축키: Ctrl+1~5 고정 탭, Ctrl+Tab / Ctrl+Shift+Tab 다음·이전 탭, Ctrl+W 종목 탭 닫기
+
+---
+
 ## 주요 환경변수 (.env)
 
 | 변수명 | 용도 |
 |---|---|
 | `ANTHROPIC_API_KEY` | Claude API 키 |
 | `OPENAI_API_KEY` | OpenAI API 키 (선택) |
-| `KIS_APP_KEY` | 한국투자증권 앱 키 |
-| `KIS_APP_SECRET` | 한국투자증권 앱 시크릿 |
-| `KIS_ACCOUNT_NO` | 한국투자증권 계좌번호 |
-| `KIS_HTS_ID` | 한국투자증권 고객 ID (HTS ID, 실시간 체결 통보 등에 사용 — 확인 필요) |
-| `KIS_MODE` | `paper`(모의투자) / `real`(실전) 구분 |
+| `KIS_REAL_APP_KEY` | 한국투자증권 **실전** 앱키 — 시세 조회 전용 (주문 기능에서 사용 금지) |
+| `KIS_REAL_APP_SECRET` | 한국투자증권 실전 앱시크릿 — 시세 조회 전용 |
+| `KIS_PAPER_APP_KEY` | 한국투자증권 **모의투자** 앱키 — 모의 주문·잔고 |
+| `KIS_PAPER_APP_SECRET` | 한국투자증권 모의투자 앱시크릿 |
+| `KIS_ACCOUNT_NO` | 한국투자증권 계좌번호 앞 8자리 (CANO) |
+| `KIS_ACCOUNT_PRODUCT_CODE` | 한국투자증권 계좌상품코드 뒤 2자리 (ACNT_PRDT_CD) |
+| `KIS_HTS_ID` | 한국투자증권 고객 ID (HTS ID). 실시간 체결통보, 관심종목·조건검색에 사용 |
+| `KIS_MODE` | `paper`(모의투자) / `real`(실전). 주문·잔고에 쓸 키와 도메인을 결정. 시세 조회는 항상 실전 키 |
 | `DART_API_KEY` | DART 공시 API 키 |
 | `GOOGLE_SHEETS_ID` | 저장용 스프레드시트 ID |
 | `GOOGLE_SERVICE_ACCOUNT_JSON` | Google 서비스 계정 인증 파일 경로 |
@@ -146,7 +184,13 @@ stock-win/
 | `TELEGRAM_CHAT_ID` | 알림 수신 채팅 ID |
 | `NEWS_API_KEY` | 뉴스 수집 API 키 (선택) |
 
-> TODO: 한국투자증권 API 실제 인증 항목명은 API 문서로 확인 필요
+> 인증 항목 확인 완료 (C5): appkey·appsecret → 접근토큰, 계좌번호 8-2 분리.
+>
+> 키 구성 (결정): 실전 키는 **시세 조회 전용**, 주문·잔고는 `KIS_MODE`에 따라 모의/실전 키 사용.
+> - 실전 키를 쓰는 조회 모듈(`kis_quote.py`, `kis_realtime.py`)에는 주문 기능을 넣지 않는다
+> - `KIS_MODE=paper`인데 주문 모듈이 실전 도메인을 쓰려 하면 즉시 에러로 중단한다
+> - 실전 키·토큰은 로그와 화면에 출력하지 않는다
+> - 실전 키로 조회만 하는 것이 약관상 문제없는지는 C8로 확인
 
 ---
 
