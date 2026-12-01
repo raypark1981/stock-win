@@ -17,7 +17,7 @@ stock-win/
 │   ├── 03_agent_design.md         # 에이전트 설계 (미작성)
 │   ├── 04_schedule.md             # 개발 일정 (미작성)
 │   ├── 05_google_sheets_schema.md # Google Sheets 컬럼 설계 (미작성)
-│   ├── 06_prompt_design.md        # AI 프롬프트 설계 (미작성)
+│   ├── 06_prompt_design.md        # Claude 프롬프트 설계 (질문 4종, 입출력 형식)
 │   └── 07_project_structure.md    # 프로젝트 구조 (이 파일)
 ├── .env.example                   # 환경변수 예시 (내용 비어 있음)
 ├── CLAUDE.md                      # Claude Code 작업 지침
@@ -76,7 +76,9 @@ stock-win/
 │   ├── news_summary.txt           # 뉴스 요약 프롬프트
 │   ├── sector_inference.txt       # 업종 추론 프롬프트
 │   ├── stock_extraction.txt       # 관련 종목 추출 프롬프트
-│   └── trade_decision.txt         # Claude 매매 판단 프롬프트
+│   ├── trade_decision.txt         # Claude 매수 판단 프롬프트
+│   ├── sell_decision.txt          # Claude 매도 판단 프롬프트 (유지/30%/전량)
+│   └── daily_review.txt           # 19:00 마감 복기 프롬프트
 │
 ├── settings/                      # 거래 설정값 (코드와 분리)
 │   └── trading_rules.yaml         # 그룹별 목표 수익·손절 %, 손실 한도, 2차 한도
@@ -168,7 +170,6 @@ Figma 컴포넌트:
 | 변수명 | 용도 |
 |---|---|
 | `ANTHROPIC_API_KEY` | Claude API 키 |
-| `OPENAI_API_KEY` | OpenAI API 키 (선택) |
 | `KIS_REAL_APP_KEY` | 한국투자증권 **실전** 앱키 — 시세 조회 전용 (주문 기능에서 사용 금지) |
 | `KIS_REAL_APP_SECRET` | 한국투자증권 실전 앱시크릿 — 시세 조회 전용 |
 | `KIS_PAPER_APP_KEY` | 한국투자증권 **모의투자** 앱키 — 모의 주문·잔고 |
