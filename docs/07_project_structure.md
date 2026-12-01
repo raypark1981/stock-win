@@ -1,18 +1,24 @@
 # 프로젝트 디렉토리 구조
 
-## 현재 구조 (2026-04-29 기준)
+> 기준: 노션 `invaste` 페이지 및 [01_project_plan.md](01_project_plan.md) 결정 사항
+> - 백엔드: Python (수집·지표 계산·Claude 판단·주문)
+> - 화면: React + TypeScript, Electron 데스크톱 앱 (PC, 투명도 조절, 항상 위)
+> - 증권사: 한국투자증권 Open API
+> - Claude 자동매매는 MVP에 포함
+
+## 현재 구조 (2026-12-01 기준)
 
 ```
 stock-win/
 ├── docs/                          # 기획·설계 문서
 │   ├── 01_project_plan.md         # 전체 기획서
-│   ├── 02_mvp_requirements.md     # MVP 요구사항 상세
-│   ├── 03_agent_design.md         # 에이전트 설계
-│   ├── 04_schedule.md             # 개발 일정
-│   ├── 05_google_sheets_schema.md # Google Sheets 컬럼 설계
-│   ├── 06_prompt_design.md        # AI 프롬프트 설계
+│   ├── 02_mvp_requirements.md     # MVP 요구사항 상세 (미작성)
+│   ├── 03_agent_design.md         # 에이전트 설계 (미작성)
+│   ├── 04_schedule.md             # 개발 일정 (미작성)
+│   ├── 05_google_sheets_schema.md # Google Sheets 컬럼 설계 (미작성)
+│   ├── 06_prompt_design.md        # AI 프롬프트 설계 (미작성)
 │   └── 07_project_structure.md    # 프로젝트 구조 (이 파일)
-├── .env.example                   # 환경변수 예시
+├── .env.example                   # 환경변수 예시 (내용 비어 있음)
 ├── CLAUDE.md                      # Claude Code 작업 지침
 └── README.md                      # 프로젝트 소개
 ```
@@ -26,23 +32,71 @@ stock-win/
 ├── docs/                          # 기획·설계 문서
 │
 ├── agents/                        # 에이전트 모듈
-│   ├── news_collector.py          # 에이전트 1: 경제 뉴스 수집
+│   ├── news_collector.py          # 에이전트 1: 경제 뉴스 수집 (07:00, 19:00)
 │   ├── stock_analyzer.py          # 에이전트 2: 종목 분석
-│   └── notifier.py                # 에이전트 3: 알림 전송
+│   ├── notifier.py                # 에이전트 3: 알림 전송
+│   └── trader.py                  # 에이전트 4: Claude 자동매매 (판단 → 주문)
+│
+├── collectors/                    # 시장 데이터 수집
+│   ├── market_flow.py             # 매수세·매도세 (체결강도, 호가잔량, 투자자별 순매수)
+│   ├── market_volume.py           # 거래량·거래대금
+│   ├── market_index.py            # 코스피·코스닥 지수, 환율
+│   ├── us_market.py               # 전날 미국장 관련 종목 추이
+│   ├── disclosure.py              # 공시 (DART Open API)
+│   └── limit_status.py            # VI 발동·상하한가 현황
+│
+├── broker/                        # 증권사 연동 (한국투자증권)
+│   ├── kis_auth.py                # 인증·토큰 발급
+│   ├── kis_quote.py               # 시세·호가 조회 (REST)
+│   ├── kis_realtime.py            # 실시간 시세 수신 (웹소켓)
+│   ├── kis_order.py               # 매수·매도 주문
+│   └── kis_account.py             # 잔고·보유 종목 조회
+│
+├── trading/                       # 매매 규칙·안전장치
+│   ├── indicators.py              # 지표 계산 (체결강도, 거래량 증가율 등)
+│   ├── signals.py                 # 매수세·매도세 판단 (초기값: 120 / 80 / 2배 / 1.5배)
+│   ├── risk_manager.py            # 하루 손실 5%, 2차 한도, 그룹별 처리
+│   ├── order_guard.py             # 주문 전 검증 (목표 수익·손절, 최대 금액·비중)
+│   └── trade_log.py               # Claude 거래 기록 (시점, 판단 이유, 결과)
+│
+├── backtest/                      # 거래 규칙 검증
+│   └── runner.py                  # 과거 데이터로 규칙 시뮬레이션
+│
+├── api/                           # 화면 연동 API 서버 (FastAPI 등)
+│   ├── server.py                  # REST API (종목 리스트·상세, 수동 매도 요청)
+│   └── ws.py                      # 웹소켓 (호가·매수세·매도세 실시간 전달)
 │
 ├── core/                          # 공통 핵심 로직
 │   ├── ai_client.py               # Claude / OpenAI API 클라이언트
 │   ├── sheets_client.py           # Google Sheets 연동
-│   └── scheduler.py               # 실행 스케줄러 (cron)
+│   └── scheduler.py               # 실행 스케줄러 (07:00, 19:00 수집 / 장중 루프)
 │
 ├── prompts/                       # AI 프롬프트 관리
 │   ├── news_summary.txt           # 뉴스 요약 프롬프트
 │   ├── sector_inference.txt       # 업종 추론 프롬프트
-│   └── stock_extraction.txt       # 관련 종목 추출 프롬프트
+│   ├── stock_extraction.txt       # 관련 종목 추출 프롬프트
+│   └── trade_decision.txt         # Claude 매매 판단 프롬프트
 │
-├── data/                          # 정적 데이터
+├── settings/                      # 거래 설정값 (코드와 분리)
+│   └── trading_rules.yaml         # 그룹별 목표 수익·손절 %, 손실 한도, 2차 한도
+│
+├── data/                          # 정적·사전 데이터
 │   ├── sector_stock_map.json      # 업종 → 종목 매핑 테이블
-│   └── watchlist.json             # 관심 종목 목록
+│   ├── watchlist.json             # 관심 종목 목록
+│   ├── stock_master.json          # 종목 마스터 (코드·종목명·업종·시가총액)
+│   ├── us_kr_stock_map.json       # 미국 종목 ↔ 국내 연관 종목 매핑
+│   └── target_groups.json         # 투자 대상 (상한가 종목 / 안정적 대형주)
+│
+├── frontend/                      # PC 데스크톱 앱 (Electron + React + TypeScript)
+│   ├── electron/
+│   │   └── main.ts                # 창 관리 (투명도 setOpacity, 항상 위 setAlwaysOnTop)
+│   ├── src/
+│   │   ├── pages/
+│   │   │   ├── StockList.tsx      # 종목 리스트
+│   │   │   └── StockDetail.tsx    # 종목 상세 (호가, 매수·매도세, 전액/30% 매도)
+│   │   └── components/
+│   │       └── OpacitySlider.tsx  # 창 투명도 조절
+│   └── package.json
 │
 ├── logs/                          # 실행 로그 (gitignore)
 │   └── .gitkeep
@@ -50,7 +104,9 @@ stock-win/
 ├── tests/                         # 테스트
 │   ├── test_news_collector.py
 │   ├── test_stock_analyzer.py
-│   └── test_notifier.py
+│   ├── test_notifier.py
+│   ├── test_signals.py            # 매수세·매도세 판단
+│   └── test_risk_manager.py       # 손실 한도·그룹별 처리
 │
 ├── main.py                        # 전체 파이프라인 실행 진입점
 ├── config.py                      # 환경변수 로드 및 설정값
@@ -62,6 +118,8 @@ stock-win/
 └── README.md
 ```
 
+> 위 파일 구성은 초안이다. 실제 개발하며 나누거나 합칠 수 있다.
+
 ---
 
 ## 주요 환경변수 (.env)
@@ -70,11 +128,18 @@ stock-win/
 |---|---|
 | `ANTHROPIC_API_KEY` | Claude API 키 |
 | `OPENAI_API_KEY` | OpenAI API 키 (선택) |
+| `KIS_APP_KEY` | 한국투자증권 앱 키 |
+| `KIS_APP_SECRET` | 한국투자증권 앱 시크릿 |
+| `KIS_ACCOUNT_NO` | 한국투자증권 계좌번호 |
+| `KIS_MODE` | `paper`(모의투자) / `real`(실전) 구분 |
+| `DART_API_KEY` | DART 공시 API 키 |
 | `GOOGLE_SHEETS_ID` | 저장용 스프레드시트 ID |
 | `GOOGLE_SERVICE_ACCOUNT_JSON` | Google 서비스 계정 인증 파일 경로 |
 | `TELEGRAM_BOT_TOKEN` | 텔레그램 봇 토큰 |
 | `TELEGRAM_CHAT_ID` | 알림 수신 채팅 ID |
 | `NEWS_API_KEY` | 뉴스 수집 API 키 (선택) |
+
+> TODO: 한국투자증권 API 실제 인증 항목명은 API 문서로 확인 필요
 
 ---
 
@@ -82,11 +147,33 @@ stock-win/
 
 ```
 main.py
-  └─ scheduler.py         # 시간대별 스케줄 실행
-       ├─ news_collector.py   → 뉴스 수집
-       ├─ stock_analyzer.py   → AI 분석 (ai_client.py + prompts/)
-       ├─ sheets_client.py    → Google Sheets 저장
-       └─ notifier.py         → 텔레그램 알림 전송
+  └─ scheduler.py
+       │
+       ├─ [07:00] 장 시작 전
+       │    ├─ kis_account.py        → 당일 시작 총자산 저장 (손실 5% 기준)
+       │    ├─ us_market.py          → 전날 미국장 추이
+       │    ├─ news_collector.py     → 한국·미국 뉴스, 투자 대상 그룹 뉴스
+       │    ├─ disclosure.py         → 공시
+       │    ├─ stock_analyzer.py     → AI 분석 (ai_client.py + prompts/)
+       │    ├─ sheets_client.py      → Google Sheets 저장
+       │    └─ notifier.py           → 장 시작 전 요약 알림
+       │
+       ├─ [장중] 실시간 루프
+       │    ├─ kis_realtime.py       → 시세·호가·체결 수신
+       │    ├─ indicators.py / signals.py → 매수세·매도세 판단
+       │    ├─ trader.py             → 조건 충족 시에만 Claude 판단 호출
+       │    ├─ risk_manager.py / order_guard.py → 거래 규칙 검증
+       │    ├─ kis_order.py          → 주문
+       │    ├─ trade_log.py          → 거래 기록
+       │    └─ api/ws.py             → 화면에 실시간 전달
+       │
+       └─ [19:00] 장 마감 후
+            ├─ news_collector.py     → 당일 마감 뉴스, 다음 날 준비
+            ├─ sheets_client.py      → 일별 정리 저장
+            └─ notifier.py           → 마감 요약 알림
+
+frontend (Electron) ⇄ api/server.py, api/ws.py
+  → 화면을 꺼도 백엔드 자동매매는 계속 실행
 ```
 
 ---
@@ -96,6 +183,8 @@ main.py
 | 단계 | 추가되는 구조 |
 |---|---|
 | 1단계 (현재) | docs/, .env.example |
-| MVP | agents/, core/, prompts/, data/, main.py |
-| 2단계 | frontend/ (Next.js), backend/ (API 서버), db/ |
-| 3단계 | trading/ (증권사 API 연동, 자동매매 로직) |
+| MVP | agents/, collectors/, broker/, trading/, core/, prompts/, settings/, data/, main.py |
+| 2단계 | frontend/ (Electron + React + TypeScript), api/ (FastAPI), db/ |
+| 3단계 | backtest/ 고도화, 자동매매 안전장치 강화 |
+
+> 기존 계획에서 3단계였던 trading/(증권사 API 연동, 자동매매 로직)은 MVP로 이동했다.
