@@ -1,6 +1,6 @@
 # 프로젝트 디렉토리 구조
 
-> 기준: 노션 `invaste` 페이지 및 [01_project_plan.md](01_project_plan.md) 결정 사항
+> 기준: 노션 `stock-win` 페이지 및 [01_project_plan.md](01_project_plan.md) 결정 사항
 > - 백엔드: Python (수집·지표 계산·Claude 판단·주문)
 > - 화면: React + TypeScript, Electron 데스크톱 앱 (PC, 투명도 조절, 항상 위)
 > - 증권사: 한국투자증권 Open API
