@@ -50,7 +50,7 @@ stock-win/
 │   ├── kis_auth.py                # 인증·토큰 발급 (실전 조회용 / 모의 주문용 토큰 분리 관리)
 │   ├── kis_quote.py               # 시세·호가 조회 (REST)
 │   ├── kis_realtime.py            # 실시간 시세 수신 (웹소켓)
-│   ├── kis_order.py               # 매수·매도 주문 (KIS_MODE에 맞는 키·도메인만 사용)
+│   ├── kis_order.py               # 매수·매도 주문 (KIS_MODE에 맞는 키·도메인만 사용, IOC 지정가/시장가 상황별 선택)
 │   └── kis_account.py             # 잔고·보유 종목 조회
 │
 ├── trading/                       # 매매 규칙·안전장치
@@ -81,7 +81,7 @@ stock-win/
 │   └── daily_review.txt           # 19:00 마감 복기 프롬프트
 │
 ├── settings/                      # 거래 설정값 (코드와 분리)
-│   └── trading_rules.yaml         # 그룹별 목표 수익·손절 %, 손실 한도, 2차 한도
+│   └── trading_rules.yaml         # 자금 배분(총액·비율·보유 종목 수·종목당 비중·1회 주문), 그룹별 목표 수익·손절 %, 손실 한도, 2차 한도 — 설정 화면에서 수정
 │
 ├── storage/                       # 메인 저장소 (SQLite)
 │   ├── db.py                      # SQLite 연결·테이블 생성
@@ -107,10 +107,14 @@ stock-win/
 │   │   │   ├── Settings.tsx       # 설정 (고정 탭)
 │   │   │   └── StockDetail.tsx    # 종목 상세 (동적 종목 탭: 호가, 매수·매도세, 전액/30% 매도)
 │   │   └── components/
-│   │       ├── TitleBar.tsx       # 자동매매 상태, 모의/실전, 하트비트, 투명도, 항상 위, 전체 중지
+│   │       ├── TitleBar.tsx       # 자동매매 상태 스위치(OFF/ON/일시정지/전체 중지), 모의/실전, 하트비트, 투명도, 항상 위
 │   │       ├── TabBar.tsx         # 고정 탭 5개 + 종목 탭, 단축키 이동
-│   │       └── OpacitySlider.tsx  # 창 투명도 조절
+│   │       ├── OpacitySlider.tsx  # 창 투명도 조절
+│   │       └── StartCheckModal.tsx # 자동매매 시작 전 확인 (자금 배분·거래 종목 승인·규칙)
 │   └── package.json
+│
+├── ops/                           # 실행 환경 설정 (MacBook)
+│   └── com.stockwin.backend.plist # launchd 등록 파일 (자동 시작·재시작)
 │
 ├── logs/                          # 실행 로그 (gitignore)
 │   └── .gitkeep
@@ -150,11 +154,15 @@ stock-win/
 | 04 뉴스·공시 | 고정 (Ctrl+4) | `pages/News.tsx` |
 | 05 설정 | 고정 (Ctrl+5) | `pages/Settings.tsx` |
 | 06 종목 상세 (종목 탭) | 동적 (종목별) | `pages/StockDetail.tsx` |
+| 07 설정 · 자금 배분 | 설정 탭 하위 | `pages/Settings.tsx` (자금 배분 섹션) |
+| 08 자동매매 시작 전 확인 | 팝업 | `components/StartCheckModal.tsx` |
 
 Figma 컴포넌트:
 
 - `Tab`: 변형 kind=fixed/stock × state=default/active, 라벨 텍스트 속성 → `components/TabBar.tsx`
 - `AppHeader`: 타이틀 바 + 탭 바, 모든 화면에서 공유 → `components/TitleBar.tsx`, `components/TabBar.tsx`
+  - 🎨 화면 구성 필요 (F1): 자동매매 상태 스위치(OFF/ON/일시정지/전체 중지) 미반영
+- 🎨 화면 구성 필요 (F3): 07·08 화면은 스크린샷 검수 전
 
 탭 동작 규칙:
 
@@ -218,6 +226,10 @@ main.py
        │    ├─ kis_order.py          → 주문
        │    ├─ trade_log.py          → 거래·주문 기록 (SQLite)
        │    └─ api/ws.py             → 화면에 실시간 전달
+       │
+       ├─ [장 마감 전] 당일 정리 (시각은 D13)
+       │    ├─ risk_manager.py       → 신규 매수 중단, 보유 종목 전량 매도 지시
+       │    └─ kis_order.py          → 청산 주문, 미체결 확인
        │
        └─ [19:00] 장 마감 후
             ├─ news_collector.py     → 당일 마감 뉴스, 다음 날 준비
