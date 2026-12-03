@@ -10,11 +10,11 @@ description: 노션 stock-win 페이지와 docs/ 기획 문서, docs/00_decision
 - 노션 `stock-win` 페이지: https://app.notion.com/p/42978f4ec565800185efc8e43cb0b76a (최신 취지 기준 문서)
 - `docs/01_project_plan.md`: 전체 기획서
 - `docs/07_project_structure.md`: 디렉토리 구조·환경변수·실행 흐름
-- `docs/00_decisions_todo.md`: 결정·확인 관리 목록 (노션 맨 위 "결정·확인 목록"과 같은 내용)
+- `docs/00_decisions_todo.md`: 결정·확인 관리 목록 (노션 stock-win 하위 페이지 "📌 결정·확인 목록" https://app.notion.com/p/42b78f4ec5658110b62bf55369219d77 과 같은 내용. 메인 stock-win 페이지에는 기획 내용만 두고 목록은 두지 않는다)
 
 ## 결정·확인 목록 관리
 
-- 작업할 때마다 `docs/00_decisions_todo.md`와 노션 "결정·확인 목록"을 함께 갱신한다.
+- 작업할 때마다 `docs/00_decisions_todo.md`와 노션 하위 페이지 "📌 결정·확인 목록"을 함께 갱신한다.
 - 새 결정은 "✅ 결정됨"에 날짜와 함께 추가하고, 해당 항목을 "❓ 결정 필요"나 "🔍 확인 필요"에서 뺀다.
 - 문서에 새 TODO가 생기면 목록에 번호(D/C/P + 숫자)를 붙여 추가한다. 번호는 재사용하지 않는다.
 - 각 항목에 문서 위치(`01 §5` 형식)를 붙인다.
