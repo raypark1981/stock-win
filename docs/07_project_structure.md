@@ -53,6 +53,7 @@ stock-win/
 │   ├── kis_realtime.py            # 실시간 시세 수신 (웹소켓)
 │   ├── kis_order.py               # 매수·매도 주문 (KIS_MODE에 맞는 키·도메인만 사용, IOC 지정가/시장가 상황별 선택)
 │   │                              #   D17 전에는 실전 주문 차단: 모의투자 주소로만 주문, KIS_MODE=real이면 시작 시 오류 (R8)
+│   │                              #   서버 스톱 손절 관리 (R5): 매수 체결 직후 스톱지정가(22) 매도 접수, 다른 매도 전 스톱 취소→취소 확인(C17 되면 정정), 발동 확인
 │   └── kis_account.py             # 잔고·보유 종목 조회
 │
 ├── trading/                       # 매매 규칙·안전장치
@@ -240,7 +241,7 @@ main.py
        │    ├─ indicators.py / signals.py → 매수세·매도세 판단
        │    ├─ trader.py             → 조건 충족 시에만 Claude API 호출 (매수·매도 판단)
        │    ├─ risk_manager.py / order_guard.py → 거래 규칙 검증
-       │    ├─ kis_order.py          → 주문
+       │    ├─ kis_order.py          → 주문 (매수 체결 직후 서버 스톱 손절 매도 접수, R5)
        │    ├─ trade_log.py          → 거래·주문 기록 (SQLite)
        │    └─ api/ws.py             → 화면에 실시간 전달
        │
