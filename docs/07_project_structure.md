@@ -18,7 +18,8 @@ stock-win/
 │   ├── 04_schedule.md             # 개발 일정 (미작성)
 │   ├── 05_google_sheets_schema.md # Google Sheets 컬럼 설계 (미작성)
 │   ├── 06_prompt_design.md        # Claude 프롬프트 설계 (질문 4종, 입출력 형식)
-│   └── 07_project_structure.md    # 프로젝트 구조 (이 파일)
+│   ├── 07_project_structure.md    # 프로젝트 구조 (이 파일)
+│   └── 08_screen_stock_detail.md  # 개별 종목 화면 구성안 (종목 탭 / 분리 창)
 ├── .env.example                   # 환경변수 예시 (내용 비어 있음)
 ├── CLAUDE.md                      # Claude Code 작업 지침
 └── README.md                      # 프로젝트 소개
@@ -35,7 +36,7 @@ stock-win/
 ├── agents/                        # 에이전트 모듈
 │   ├── news_collector.py          # 에이전트 1: 경제 뉴스 수집 (07:00, 19:00)
 │   ├── stock_analyzer.py          # 에이전트 2: 종목 분석
-│   ├── notifier.py                # 에이전트 3: 알림 전송
+│   ├── notifier.py                # 에이전트 3: 알림 전송 + 원격 명령 수신 (텔레그램 봇: /status /pause /resume /stop)
 │   └── trader.py                  # 에이전트 4: Claude 자동매매 (판단 → 주문)
 │
 ├── collectors/                    # 시장 데이터 수집
@@ -81,7 +82,8 @@ stock-win/
 │   └── daily_review.txt           # 19:00 마감 복기 프롬프트
 │
 ├── settings/                      # 거래 설정값 (코드와 분리)
-│   └── trading_rules.yaml         # 자금 배분(총액·비율·보유 종목 수·종목당 비중·1회 주문), 그룹별 목표 수익·손절 %, 손실 한도, 2차 한도 — 설정 화면에서 수정
+│   ├── trading_rules.example.yaml # 설정 기본값 예시 (git 관리)
+│   └── trading_rules.yaml         # 실제 설정값 (git 제외) — 수익·손실 범위, 자금 배분, 주문, 시간, 종목 선정(관심·제외 목록), 신호, 장애 대응, 화면. 설정 화면에서 수정 (01 §5 설정 파일 관리)
 │
 ├── storage/                       # 메인 저장소 (SQLite)
 │   ├── db.py                      # SQLite 연결·테이블 생성
@@ -89,15 +91,14 @@ stock-win/
 │
 ├── data/                          # 정적·사전 데이터
 │   ├── stock_win.db               # SQLite DB 파일 (gitignore)
-│   ├── sector_stock_map.json      # 업종 → 종목 매핑 테이블
+│   ├── sector_stock_map.json      # 중점 테마 → 종목 매핑 (반도체·전자부품, IT 서비스, 방산·항공우주 — Claude Code 초안 → 사용자 검토)
 │   ├── watchlist.json             # 관심 종목 목록
-│   ├── stock_master.json          # 종목 마스터 (코드·종목명·업종·시가총액)
-│   ├── us_kr_stock_map.json       # 미국 종목 ↔ 국내 연관 종목 매핑
-│   └── target_groups.json         # 투자 대상 (상한가 종목 / 안정적 대형주)
+│   ├── us_kr_stock_map.json       # 미국 종목 ↔ 국내 연관 종목 매핑 (Claude Code 초안 → 사용자 검토)
+│   └── (종목 마스터·투자 대상·상한가 이력·일봉은 stock_win.db에 저장 — D9)
 │
 ├── frontend/                      # PC 데스크톱 앱 (Electron + React + TypeScript)
 │   ├── electron/
-│   │   └── main.ts                # 창 관리 (투명도 setOpacity, 항상 위 setAlwaysOnTop)
+│   │   └── main.ts                # 창 관리 (메인 창 + 종목별 분리 창, 창마다 투명도 setOpacity·항상 위 setAlwaysOnTop, 창 위치·크기 저장)
 │   ├── src/
 │   │   ├── pages/
 │   │   │   ├── Dashboard.tsx      # 대시보드 (고정 탭)
@@ -105,11 +106,13 @@ stock-win/
 │   │   │   ├── TradeLog.tsx       # 거래 기록 (고정 탭)
 │   │   │   ├── News.tsx           # 뉴스·공시 (고정 탭)
 │   │   │   ├── Settings.tsx       # 설정 (고정 탭)
-│   │   │   └── StockDetail.tsx    # 종목 상세 (동적 종목 탭: 호가, 매수·매도세, 전액/30% 매도)
+│   │   │   ├── StockDetail.tsx    # 종목 상세 (동적 종목 탭: 호가, 매수·매도세, 50% 매도→잔량매도 / 전액 매도, 종목별 상태 [자동/일시정지/자동매매 중지])
+│   │   │   └── StockWindow.tsx    # 분리된 종목 창 (작은 타이틀 바 + StockDetail 재사용)
 │   │   └── components/
 │   │       ├── TitleBar.tsx       # 자동매매 상태 스위치(OFF/ON/일시정지/전체 중지), 모의/실전, 하트비트, 투명도, 항상 위
 │   │       ├── TabBar.tsx         # 고정 탭 5개 + 종목 탭, 단축키 이동
 │   │       ├── OpacitySlider.tsx  # 창 투명도 조절
+│   │       ├── EmergencySellModal.tsx # 직접 매도 요청 비상 경고 (Figma 10)
 │   │       └── StartCheckModal.tsx # 자동매매 시작 전 확인 (자금 배분·거래 종목 승인·규칙)
 │   └── package.json
 │
@@ -153,16 +156,17 @@ stock-win/
 | 03 거래 기록 | 고정 (Ctrl+3) | `pages/TradeLog.tsx` |
 | 04 뉴스·공시 | 고정 (Ctrl+4) | `pages/News.tsx` |
 | 05 설정 | 고정 (Ctrl+5) | `pages/Settings.tsx` |
-| 06 종목 상세 (종목 탭) | 동적 (종목별) | `pages/StockDetail.tsx` |
+| 06 종목 상세 (종목 탭) | 동적 (종목별) | `pages/StockDetail.tsx` — 최신 구성안은 [08_screen_stock_detail.md](08_screen_stock_detail.md) |
 | 07 설정 · 자금 배분 | 설정 탭 하위 | `pages/Settings.tsx` (자금 배분 섹션) |
 | 08 자동매매 시작 전 확인 | 팝업 | `components/StartCheckModal.tsx` |
+| 09 수동 매도 확인 창 | 팝업 | 수동 매도 확인 (50% 매도 / 잔량·전액 매도 안내) |
+| 10 직접 매도 요청 (비상) | 팝업 | `components/EmergencySellModal.tsx` |
 
 Figma 컴포넌트:
 
 - `Tab`: 변형 kind=fixed/stock × state=default/active, 라벨 텍스트 속성 → `components/TabBar.tsx`
 - `AppHeader`: 타이틀 바 + 탭 바, 모든 화면에서 공유 → `components/TitleBar.tsx`, `components/TabBar.tsx`
-  - 🎨 화면 구성 필요 (F1): 자동매매 상태 스위치(OFF/ON/일시정지/전체 중지) 미반영
-- 🎨 화면 구성 필요 (F3): 07·08 화면은 스크린샷 검수 전
+  - 타이틀 바에 자동매매 상태 스위치 [OFF / ON / 전체 일시정지] 반영 (2026-12-03)
 
 탭 동작 규칙:
 
@@ -170,6 +174,7 @@ Figma 컴포넌트:
 - 종목을 열면 종목 탭이 오른쪽에 추가. 이미 열린 종목이면 그 탭으로 이동
 - 종목 탭은 × 또는 Ctrl+W로 닫음. 폭을 넘으면 "+N 더보기"로 묶음
 - 단축키: Ctrl+1~5 고정 탭, Ctrl+Tab / Ctrl+Shift+Tab 다음·이전 탭, Ctrl+W 종목 탭 닫기
+- 종목 탭은 별도 창으로 분리 가능 (드래그 또는 우클릭 "새 창으로 분리"). 창마다 투명도·항상 위 따로, [합치기]로 복귀. 전체 중지 버튼은 메인 창에만, 단축키(예: Ctrl+Shift+X)는 모든 창에서 동작 — 🎨 화면 구성 필요 (F5)
 
 ---
 
@@ -189,8 +194,8 @@ Figma 컴포넌트:
 | `DART_API_KEY` | DART 공시 API 키 |
 | `GOOGLE_SHEETS_ID` | 저장용 스프레드시트 ID |
 | `GOOGLE_SERVICE_ACCOUNT_JSON` | Google 서비스 계정 인증 파일 경로 |
-| `TELEGRAM_BOT_TOKEN` | 텔레그램 봇 토큰 |
-| `TELEGRAM_CHAT_ID` | 알림 수신 채팅 ID |
+| `TELEGRAM_BOT_TOKEN` | 텔레그램 봇 토큰 (알림 발송 + 원격 명령 수신) |
+| `TELEGRAM_CHAT_ID` | 본인 채팅 ID (알림 수신처, 이 ID의 명령만 처리) |
 | `NEWS_API_KEY` | 뉴스 수집 API 키 (선택) |
 
 > 인증 항목 확인 완료 (C5): appkey·appsecret → 접근토큰, 계좌번호 8-2 분리.
@@ -210,7 +215,7 @@ main.py
   └─ scheduler.py
        │
        ├─ [07:00] 장 시작 전
-       │    ├─ kis_account.py        → 당일 시작 총자산 저장 (SQLite, 손실 5% 기준)
+       │    ├─ kis_account.py        → 잔고 확인·기록 (SQLite, 매수 가능 금액·직접 보유 종목 확인용)
        │    ├─ us_market.py          → 전날 미국장 추이
        │    ├─ news_collector.py     → 한국·미국 뉴스, 투자 대상 그룹 뉴스
        │    ├─ disclosure.py         → 공시
@@ -221,13 +226,13 @@ main.py
        ├─ [장중] 실시간 루프
        │    ├─ kis_realtime.py       → 시세·호가·체결 수신
        │    ├─ indicators.py / signals.py → 매수세·매도세 판단
-       │    ├─ trader.py             → 조건 충족 시에만 Claude 판단 호출
+       │    ├─ trader.py             → 조건 충족 시에만 Claude API 호출 (매수·매도 판단)
        │    ├─ risk_manager.py / order_guard.py → 거래 규칙 검증
        │    ├─ kis_order.py          → 주문
        │    ├─ trade_log.py          → 거래·주문 기록 (SQLite)
        │    └─ api/ws.py             → 화면에 실시간 전달
        │
-       ├─ [장 마감 전] 당일 정리 (시각은 D13)
+       ├─ [15:00~15:20] 당일 정리 (15:00 매수 중단 → 15:05 IOC 청산 → 15:15 시장가 → 15:18 직접 매도 요청)
        │    ├─ risk_manager.py       → 신규 매수 중단, 보유 종목 전량 매도 지시
        │    └─ kis_order.py          → 청산 주문, 미체결 확인
        │

@@ -10,5 +10,6 @@ build/
 .next/
 coverage/
 .DS_Store
+settings/trading_rules.yaml
 .idea/
 docs/references/kis/
