@@ -1,0 +1,9 @@
+# stock-win 백엔드 Python 패키지 (버전은 설치 시 확정해 고정한다)
+anthropic          # Claude API 호출
+python-dotenv      # .env 읽기
+pyyaml             # 설정 파일 (settings/*.yaml)
+requests           # 한국투자 REST API
+websockets         # 한국투자 실시간 시세 (웹소켓)
+fastapi            # 화면 연동 API 서버
+uvicorn            # FastAPI 실행
+pytest             # 테스트

@@ -27,6 +27,28 @@ stock-win/
 
 ---
 
+## 현재 구조 (2026-12-04 기본 구성, 브랜치 feature/project-setup)
+
+> 화면(frontend)은 아직 만들지 않음. 모듈 파일은 기능을 만들 때 하나씩 추가한다.
+
+```
+stock-win/
+├── agents/ collectors/ broker/ trading/ backtest/ api/ core/ storage/   # 빈 패키지 (__init__.py만)
+├── prompts/ settings/ data/ ops/ logs/ frontend/                         # 빈 폴더 (.gitkeep)
+├── tests/
+│   └── test_config.py             # 환경변수 점검·KIS_MODE 차단(R8) 테스트
+├── docs/
+├── main.py                        # 진입점 — 지금은 시작 전 점검만 (.env 키 이름 확인, KIS_MODE 확인)
+├── config.py                      # .env 로드, 비어 있는 키 이름만 표시(값 출력 안 함), KIS_MODE=real이면 시작 오류(R8, D17 전)
+├── requirements.txt               # Python 패키지 목록 (버전은 설치 시 고정)
+├── .env.example / .gitignore / CLAUDE.md / README.md
+```
+
+- 실행 방법: README.md 및 노션 "실행 방법" 페이지
+- TODO / 결정 필요: Python 버전 (이 맥 기본은 3.9.6 — 지원 종료 버전, 3.12 설치 여부 미정)
+
+---
+
 ## 목표 구조 (MVP 완성 시)
 
 ```
