@@ -10,7 +10,7 @@ build/
 .next/
 coverage/
 .DS_Store
-settings/trading_rules.yaml
+backend/settings/trading_rules.yaml
 .idea/
 docs/references/kis/
 
@@ -21,7 +21,7 @@ __pycache__/
 .pytest_cache/
 
 # 실행 데이터 (SQLite DB·로그)
-data/*.db
-data/*.db-*
-logs/*
-!logs/.gitkeep
+backend/data/*.db
+backend/data/*.db-*
+backend/logs/*
+!backend/logs/.gitkeep

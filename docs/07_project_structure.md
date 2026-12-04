@@ -30,22 +30,27 @@ stock-win/
 ## 현재 구조 (2026-12-04 기본 구성, 브랜치 feature/project-setup)
 
 > 화면(frontend)은 아직 만들지 않음. 모듈 파일은 기능을 만들 때 하나씩 추가한다.
+> 2026-12-04 결정: Python 백엔드를 `backend/`로 분리, `frontend/`와 나란히 둔다. `.env`·`.env.example`은 루트에 하나만 둔다. ~~루트 = Python 백엔드, 그 안에 frontend/~~ → 2026-12-04 변경
 
 ```
 stock-win/
-├── agents/ collectors/ broker/ trading/ backtest/ api/ core/ storage/   # 빈 패키지 (__init__.py만)
-├── prompts/ settings/ data/ ops/ logs/ frontend/                         # 빈 폴더 (.gitkeep)
-├── tests/
-│   └── test_config.py             # 환경변수 점검·KIS_MODE 차단(R8) 테스트
+├── backend/                       # Python 백엔드 (실행·테스트는 이 폴더에서)
+│   ├── agents/ collectors/ broker/ trading/ backtest/ api/ core/ storage/   # 빈 패키지 (__init__.py만)
+│   ├── prompts/ settings/ data/ ops/ logs/                                  # 빈 폴더 (.gitkeep)
+│   ├── tests/
+│   │   └── test_config.py         # 환경변수 점검·KIS_MODE 차단(R8) 테스트
+│   ├── main.py                    # 진입점 — 지금은 시작 전 점검만 (.env 키 이름 확인, KIS_MODE 확인)
+│   ├── config.py                  # 루트 .env 로드, 비어 있는 키 이름만 표시(값 출력 안 함), KIS_MODE=real이면 시작 오류(R8, D17 전)
+│   └── requirements.txt           # Python 패키지 목록 (버전은 설치 시 고정)
+├── frontend/                      # 화면 (Electron + React + TypeScript) — 아직 비어 있음
 ├── docs/
-├── main.py                        # 진입점 — 지금은 시작 전 점검만 (.env 키 이름 확인, KIS_MODE 확인)
-├── config.py                      # .env 로드, 비어 있는 키 이름만 표시(값 출력 안 함), KIS_MODE=real이면 시작 오류(R8, D17 전)
-├── requirements.txt               # Python 패키지 목록 (버전은 설치 시 고정)
-├── .env.example / .gitignore / CLAUDE.md / README.md
+├── .env / .env.example            # 루트에 하나만 (.env는 git 제외)
+├── .gitignore / CLAUDE.md / README.md
 ```
 
+- 아래 "목표 구조"의 Python 폴더·파일(agents/ ~ requirements.txt, settings/·data/·ops/·logs/·tests/ 포함)은 모두 `backend/` 아래로 읽는다
 - 실행 방법: README.md 및 노션 "실행 방법" 페이지
-- TODO / 결정 필요: Python 버전 (이 맥 기본은 3.9.6 — 지원 종료 버전, 3.12 설치 여부 미정)
+- Python 버전: 3.12 (Homebrew, 2026-12-04 결정 — 가상환경 `backend/.venv`)
 
 ---
 

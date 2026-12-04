@@ -14,9 +14,10 @@ try:
 except ImportError:  # 패키지 설치 전에도 점검은 돌 수 있게
     load_dotenv = None
 
-BASE_DIR = Path(__file__).resolve().parent
-ENV_FILE = BASE_DIR / ".env"
-ENV_EXAMPLE_FILE = BASE_DIR / ".env.example"
+BASE_DIR = Path(__file__).resolve().parent  # backend/
+ROOT_DIR = BASE_DIR.parent                    # 저장소 루트 (.env는 여기 하나만 둔다)
+ENV_FILE = ROOT_DIR / ".env"
+ENV_EXAMPLE_FILE = ROOT_DIR / ".env.example"
 
 ALLOWED_KIS_MODES = ("paper", "real")
 

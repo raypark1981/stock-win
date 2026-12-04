@@ -1,7 +1,7 @@
 """stock-win 실행 진입점.
 
 지금은 기본 구성 단계라 시작 전 점검만 한다.
-실행: python main.py
+실행: cd backend && python main.py
 """
 
 import sys
