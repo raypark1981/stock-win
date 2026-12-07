@@ -190,7 +190,7 @@ stock-win/
 | 07 설정 · 자금 배분 | 설정 탭 하위 | `pages/Settings.tsx` (자금 배분 섹션) |
 | 08 자동매매 시작 전 확인 | 팝업 | `components/StartCheckModal.tsx` |
 | 09 수동 매도 확인 창 | 팝업 | 수동 매도 확인 (50% 매도 / 잔량·전액 매도 안내) |
-| 10 직접 매도 요청 (비상) | 팝업 | `components/EmergencySellModal.tsx` |
+| 10 직접 매도 요청 (비상) | 팝업 | `components/EmergencySellModal.tsx` — 2026-12-07 D39 ②: 당일 정리 15:18 요청은 프로그램 미체결 매도 유지, 수량 구분 표시("프로그램 주문 15주 동시호가 대기 중 · 직접 팔 수량 0주")·[프로그램 주문 취소] 버튼 (🎨 화면 구성 필요 F27) |
 | 11 분리된 종목 창 (420×640) | 별도 창 | `pages/StockWindow.tsx` — 2026-12-04 Figma 3차: 가격 나이·[반자동] 토글, 접힌 종목별 실시간 로그(최근 3줄), 하단 [50% 매도] [전액 매도] [손절] |
 | 12 종목 상태 변화 | 종목 탭 상태 변형 | `pages/StockDetail.tsx` 정보 바·확인 창·탭 상태 표시 |
 | 13 설정 · 제외 종목 | 설정 탭 하위 | `pages/Settings.tsx` (제외 종목 섹션) |
