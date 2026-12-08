@@ -146,6 +146,7 @@ stock-win/
 │   │       ├── TabBar.tsx         # 고정 탭 5개 + 종목 탭, 단축키 이동
 │   │       ├── OpacitySlider.tsx  # 창 투명도 조절
 │   │       ├── EmergencySellModal.tsx # 직접 매도 요청 비상 경고 (Figma 10)
+│   │       ├── (이름 TODO) MoreMenu   # `⋯` 더보기 메뉴 공통 컴포넌트 (D51, 2026-12-08) — 화면 오른쪽 위·종목 줄·오른쪽 클릭에서 같은 메뉴, "오늘 N회" 표시·연속 클릭 대기
 │   │       └── StartCheckModal.tsx # 자동매매 시작 전 확인 (자금 배분·거래 종목 승인·규칙)
 │   └── package.json
 │
