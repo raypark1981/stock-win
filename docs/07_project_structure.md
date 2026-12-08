@@ -13,6 +13,7 @@ stock-win/
 ├── docs/                          # 기획·설계 문서
 │   ├── 00_decisions_todo.md       # 결정·확인 관리 목록
 │   ├── 01_project_plan.md         # 전체 기획서
+│   ├── 02_project_purpose.md      # 프로젝트 목적과 장기 방향 (2026-12-08 추가, D43)
 │   ├── 02_mvp_requirements.md     # MVP 요구사항 상세 (미작성)
 │   ├── 03_agent_design.md         # 에이전트 설계 (미작성)
 │   ├── 04_schedule.md             # 개발 일정 (미작성)
