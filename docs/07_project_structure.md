@@ -41,7 +41,7 @@ stock-win/
 │   ├── tests/
 │   │   └── test_config.py         # 환경변수 점검·KIS_MODE 차단(R8) 테스트
 │   ├── main.py                    # 진입점 — 지금은 시작 전 점검만 (.env 키 이름 확인, KIS_MODE 확인)
-│   ├── config.py                  # 루트 .env 로드, 비어 있는 키 이름만 표시(값 출력 안 함), KIS_MODE=real이면 시작 오류(R8, D17 전)
+│   ├── config.py                  # 루트 .env 로드, 비어 있는 키 이름만 표시(값 출력 안 함), KIS_MODE=real이면 시작 오류(R8, D17 전). 키 이름 기준은 `.env.example`이라 R23(2026-12-08) 이름 변경 뒤에는 `.env`의 `KIS_ACCOUNT_*`를 `KIS_PAPER_ACCOUNT_*`로 바꿔야 빈 키 경고가 사라짐
 │   └── requirements.txt           # Python 패키지 목록 (버전은 설치 시 고정)
 ├── frontend/                      # 화면 (Electron + React + TypeScript) — 아직 비어 있음
 ├── docs/
@@ -227,8 +227,10 @@ Figma 컴포넌트:
 | `KIS_REAL_APP_SECRET` | 한국투자증권 실전 앱시크릿 — 시세 조회 전용 |
 | `KIS_PAPER_APP_KEY` | 한국투자증권 **모의투자** 앱키 — 모의 주문·잔고 |
 | `KIS_PAPER_APP_SECRET` | 한국투자증권 모의투자 앱시크릿 |
-| `KIS_ACCOUNT_NO` | 한국투자증권 계좌번호 앞 8자리 (CANO) |
-| `KIS_ACCOUNT_PRODUCT_CODE` | 한국투자증권 계좌상품코드 뒤 2자리 (ACNT_PRDT_CD) |
+| ~~`KIS_ACCOUNT_NO`~~ | ~~한국투자증권 계좌번호 앞 8자리 (CANO)~~ → 2026-12-08 결정(R23): 모의·실전 계좌 분리, 아래 `KIS_PAPER_ACCOUNT_NO`로 이름 변경 |
+| ~~`KIS_ACCOUNT_PRODUCT_CODE`~~ | ~~한국투자증권 계좌상품코드 뒤 2자리 (ACNT_PRDT_CD)~~ → 2026-12-08 결정(R23): 아래 `KIS_PAPER_ACCOUNT_PRODUCT_CODE`로 이름 변경 |
+| `KIS_PAPER_ACCOUNT_NO` | **모의투자** 계좌번호 앞 8자리 (CANO) — 화면 "계좌 \*\*-XX"의 XX는 이 값의 끝 2자리 (R23, 2026-12-08) |
+| `KIS_PAPER_ACCOUNT_PRODUCT_CODE` | 모의투자 계좌상품코드 뒤 2자리 (ACNT_PRDT_CD) (R23) |
 | `KIS_HTS_ID` | 한국투자증권 고객 ID (HTS ID). 실시간 체결통보, 관심종목·조건검색에 사용 |
 | `KIS_MODE` | `paper`(모의투자) / `real`(실전). 주문·잔고에 쓸 키와 도메인을 결정. 시세 조회는 항상 실전 키. **D17 전에는 `real`이어도 실전 주문을 내지 않고 시작 시 오류** (R8) |
 | `DART_API_KEY` | DART 공시 API 키 |
@@ -250,6 +252,8 @@ Figma 컴포넌트:
 > - 지금 `KIS_REAL_*`는 **시세 조회 전용**으로만 쓴다. 실전 주문에는 쓰지 않는다
 > - D17(실전 전환 기준) 전에는 주문 모듈(`kis_order.py`)이 **모의투자 주소로만 주문하도록 코드에 고정**한다. `KIS_MODE=real`이어도 실전 주문은 나가지 않고 시작할 때 오류를 띄운다. D17이 정해진 뒤 코드를 고쳐야 풀린다
 > - **D17 이후 추가 예정**: 실전 주문용 키 변수, 실전 확인 문구 변수 (변수 이름은 TODO / 결정 필요). 지금 `.env.example`에는 추가하지 않는다
+> - **계좌 변수 분리 (R23, 2026-12-08 결정)**: 모의 계좌는 `KIS_PAPER_ACCOUNT_NO`·`KIS_PAPER_ACCOUNT_PRODUCT_CODE`(기존 `KIS_ACCOUNT_*` 이름 변경). 실전 계좌 `KIS_REAL_ACCOUNT_NO`·`KIS_REAL_ACCOUNT_PRODUCT_CODE`는 D17 전에는 쓸 곳이 없고(실전 주문·잔고 코드 차단) R8 ④ "실전 주문용 변수는 D17 이후 추가" 원칙에 맞춰 **D17 이후 추가** (지금 `.env.example`에 넣지 않음)
+> - 모드 선택 (R23): 시작 전 확인 화면에서 [모의 / 실전]을 고르고, 고른 모드의 계좌·키를 사용. `KIS_MODE`와의 관계(대체·기본값·허용 상한 등)는 TODO / 결정 필요 (D50)
 > - 한 계좌에 실전 앱키를 여러 개(시세용·주문용) 발급할 수 있는지는 C14로 확인
 
 ---
