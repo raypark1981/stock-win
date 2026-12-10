@@ -41,7 +41,7 @@ stock-win/
 │   ├── tests/
 │   │   └── test_config.py         # 환경변수 점검·KIS_MODE 차단(R8) 테스트
 │   ├── main.py                    # 진입점 — 지금은 시작 전 점검만 (.env 키 이름 확인, KIS_MODE 확인)
-│   ├── config.py                  # 루트 .env 로드, 비어 있는 키 이름만 표시(값 출력 안 함), KIS_MODE=real이면 시작 오류(R8, D17 전). 키 이름 기준은 `.env.example`이라 R23(2026-12-08) 이름 변경 뒤에는 `.env`의 `KIS_ACCOUNT_*`를 `KIS_PAPER_ACCOUNT_*`로 바꿔야 빈 키 경고가 사라짐
+│   ├── config.py                  # 루트 .env 로드, 비어 있는 키 이름만 표시(값 출력 안 함), KIS_MODE=real이면 시작 오류(R8, D17 전). 키 이름 기준은 `.env.example`이라 R23(2026-12-08) 이름 변경 뒤에는 `.env`의 `KIS_ACCOUNT_*`를 `KIS_PAPER_ACCOUNT_*`로 바꿔야 빈 키 경고가 사라짐. R31(2026-12-10): 시작 전 점검에서 `trading_rules.yaml`의 % 설정이 비어 있거나 0이면 오류로 멈춤(0이 유효한 항목 제외 — 목록은 구현 시 TODO), 미정 항목은 글자값 확인(D29 "즉시 손절", D31 "미적용")
 │   └── requirements.txt           # Python 패키지 목록 (버전은 설치 시 고정)
 ├── frontend/                      # 화면 (Electron + React + TypeScript) — 아직 비어 있음
 ├── docs/
