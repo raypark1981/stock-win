@@ -2,12 +2,14 @@
 
 - 실제 값은 .env(git 제외)에만 둔다. 키 이름 기준은 .env.example.
 - 키 값은 절대 출력하지 않는다. 비어 있는 키의 "이름"만 알린다.
-- R8: D17(실전 전환 기준) 전에는 KIS_MODE=real 이면 시작 시 오류.
+- D50: 모드(모의/실전)는 .env가 아니라 시작 전 확인 화면에서 고른다. KIS_MODE는 쓰지 않는다
+  (.env에 남아 있어도 무시).
+- R8 ①: D17(실전 전환 기준) 전에는 실전 주문을 코드로 막는다 → REAL_TRADING_ENABLED = False.
 """
 
 import os
 from pathlib import Path
-from typing import Dict, List
+from typing import Dict, List, Tuple
 
 try:
     from dotenv import load_dotenv
@@ -19,7 +21,18 @@ ROOT_DIR = BASE_DIR.parent                    # 저장소 루트 (.env는 여기
 ENV_FILE = ROOT_DIR / ".env"
 ENV_EXAMPLE_FILE = ROOT_DIR / ".env.example"
 
-ALLOWED_KIS_MODES = ("paper", "real")
+MODES = ("paper", "real")
+
+# R8 ①: D17 확정 전에는 False로 고정. D17 이후 코드 수정으로만 True로 바꾼다.
+REAL_TRADING_ENABLED = False
+
+# D50: 실전을 고르려면 .env에 있어야 하는 키 (실전 계좌 변수는 D17 이후 추가, R23)
+REAL_REQUIRED_KEYS = (
+    "KIS_REAL_APP_KEY",
+    "KIS_REAL_APP_SECRET",
+    "KIS_REAL_ACCOUNT_NO",
+    "KIS_REAL_ACCOUNT_PRODUCT_CODE",
+)
 
 
 class ConfigError(Exception):
@@ -50,27 +63,39 @@ def missing_keys() -> List[str]:
     return [k for k in expected_keys() if not os.getenv(k)]
 
 
-def kis_mode() -> str:
-    mode = (os.getenv("KIS_MODE") or "").strip().lower()
-    if mode not in ALLOWED_KIS_MODES:
-        raise ConfigError(
-            "KIS_MODE는 paper 또는 real 이어야 합니다 (.env 확인)."
-        )
+def real_mode_available() -> Tuple[bool, str]:
+    """시작 전 확인 화면의 [실전] 버튼을 켤 수 있는지와, 못 켜면 그 이유 (D50).
+
+    회색이 되는 경우: ① D17 전(코드 차단) ② .env에 실전 키·계좌가 없음.
+    """
+    if not REAL_TRADING_ENABLED:
+        return False, "실전 전환 기준(D17)이 정해지기 전이라 실전은 고를 수 없습니다 (R8)."
+    absent = [k for k in REAL_REQUIRED_KEYS if not os.getenv(k)]
+    if absent:
+        return False, f".env에 실전 키·계좌가 없습니다: {', '.join(absent)}"
+    return True, ""
+
+
+def select_mode(mode: str) -> str:
+    """시작 전 확인 화면에서 고른 모드를 검사한다. 실전을 고를 수 없으면 오류."""
+    mode = (mode or "").strip().lower()
+    if mode not in MODES:
+        raise ConfigError("모드는 paper(모의) 또는 real(실전)만 고를 수 있습니다.")
     if mode == "real":
-        # R8: D17 확정 전에는 실전 주문 코드 차단. D17 이후 코드 수정으로만 해제.
-        raise ConfigError(
-            "KIS_MODE=real 은 아직 사용할 수 없습니다 "
-            "(D17 실전 전환 기준 확정 전, R8). KIS_MODE=paper 로 실행하세요."
-        )
+        ok, reason = real_mode_available()
+        if not ok:
+            raise ConfigError(reason)
     return mode
 
 
 def check() -> Dict[str, object]:
     """시작 전 점검 결과. 값은 담지 않는다."""
     load_env()
+    real_ok, real_reason = real_mode_available()
     return {
         "env_file": ENV_FILE.exists(),
         "dotenv_installed": load_dotenv is not None,
-        "kis_mode": kis_mode(),
+        "real_mode_available": real_ok,
+        "real_mode_reason": real_reason,
         "missing_keys": missing_keys(),
     }

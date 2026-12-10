@@ -20,7 +20,11 @@ def main() -> int:
 
     print("stock-win 시작 전 점검")
     print(f"- .env 파일: {'있음' if result['env_file'] else '없음'}")
-    print(f"- KIS_MODE: {result['kis_mode']}")
+    print("- 모드: 시작 전 확인 화면에서 [모의 / 실전] 선택 (D50)")
+    if result["real_mode_available"]:
+        print("  - [실전] 선택 가능")
+    else:
+        print(f"  - [실전] 선택 불가: {result['real_mode_reason']}")
     missing = result["missing_keys"]
     if missing:
         print(f"- 값이 비어 있는 키 {len(missing)}개: {', '.join(missing)}")
