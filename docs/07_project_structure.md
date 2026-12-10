@@ -41,7 +41,7 @@ stock-win/
 │   ├── tests/
 │   │   └── test_config.py         # 환경변수 점검·~~KIS_MODE 차단~~ → D50: D17 전 실전 주문 코드 차단(R8) 테스트
 │   ├── main.py                    # 진입점 — 지금은 시작 전 점검만 (.env 키 이름 확인, ~~KIS_MODE 확인~~ → D50(2026-12-10): KIS_MODE 없음)
-│   ├── config.py                  # 루트 .env 로드, 비어 있는 키 이름만 표시(값 출력 안 함), ~~KIS_MODE=real이면 시작 오류(R8, D17 전).~~ → 2026-12-10 결정(D50): KIS_MODE 없앰, D17 전 실전 주문 코드 차단(R8 ①)만 유지, `.env`에 실전 계좌·키 변수가 있는지 확인해 화면의 [실전] 버튼 활성 여부에 전달. 키 이름 기준은 `.env.example`이라 R23(2026-12-08) 이름 변경 뒤에는 `.env`의 `KIS_ACCOUNT_*`를 `KIS_PAPER_ACCOUNT_*`로 바꿔야 빈 키 경고가 사라짐. R31(2026-12-10): 시작 전 점검에서 `trading_rules.yaml`의 % 설정이 비어 있거나 0이면 오류로 멈춤(0이 유효한 항목 제외 — 목록은 구현 시 TODO), 미정 항목은 글자값 확인(D29 "즉시 손절", D31 "미적용")
+│   ├── config.py                  # 루트 .env 로드, 비어 있는 키 이름만 표시(값 출력 안 함), ~~KIS_MODE=real이면 시작 오류(R8, D17 전).~~ → 2026-12-10 결정(D50): KIS_MODE 없앰, D17 전 실전 주문 코드 차단(R8 ①)만 유지, `.env`에 실전 계좌·키 변수가 있는지 확인해 화면의 [실전] 버튼 활성 여부에 전달. 키 이름 기준은 `.env.example`이라 R23(2026-12-08) 이름 변경 뒤에는 `.env`의 `KIS_ACCOUNT_*`를 `KIS_PAPER_ACCOUNT_*`로 바꿔야 빈 키 경고가 사라짐. D63(2026-12-10): 설정 파일의 일일 Claude API 비용 한도·모델별 단가표 로드. R31(2026-12-10): 시작 전 점검에서 `trading_rules.yaml`의 % 설정이 비어 있거나 0이면 오류로 멈춤(0이 유효한 항목 제외 — 목록은 구현 시 TODO), 미정 항목은 글자값 확인(D29 "즉시 손절", D31 "미적용")
 │   └── requirements.txt           # Python 패키지 목록 (버전은 설치 시 고정)
 ├── frontend/                      # 화면 (Electron + React + TypeScript) — 아직 비어 있음
 ├── docs/
@@ -66,6 +66,7 @@ stock-win/
 │   ├── stock_analyzer.py          # 에이전트 2: 종목 분석
 │   ├── notifier.py                # 에이전트 3: 알림 전송 + 원격 명령 수신 (텔레그램 봇: /status /pause /resume /stop)
 │   └── trader.py                  # 에이전트 4: Claude 자동매매 (판단 → 주문)
+│                                  #   D63(2026-12-10): Claude API 호출마다 토큰 사용량 × 단가로 비용 누적, 일일 한도 80%·100% 알림(호출은 계속). 비용 계산 위치(trader/공통 Claude 호출 모듈, 이름 TODO), 단가표·한도 금액은 settings/trading_rules.yaml(구현 TODO)
 │
 ├── collectors/                    # 시장 데이터 수집
 │   ├── market_flow.py             # 매수세·매도세 (체결강도, 호가잔량, 투자자별 순매수)
